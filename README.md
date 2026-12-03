@@ -12,6 +12,8 @@ consent banners, user IDs, device IDs, IPs, or third-party scripts.
 > Status: **v0.1 alpha**, Cloudflare-only. MIT licensed. Agent-first by design.
 > Runs on **Node 24** (see `.nvmrc`); the CLI and tests also work on Node 20+.
 
+![Mintly dashboard showing totals, daily events, most clicked buttons and events](docs/dashboard.png)
+
 ## Why Mintly
 
 - **Answers the useful question:** "Which button/screen/feature do people
@@ -152,6 +154,24 @@ node cli/mintly.mjs mcp                           # MCP stdio server
 MCP tools: `mintly_list_apps`, `mintly_query_stats`, `mintly_add_app`,
 `mintly_add_event`. Point agents at [`AGENTS.md`](AGENTS.md) for repo rules and
 end-to-end workflows.
+
+Client config (Claude Desktop, Cursor, etc.) — requires Node 20+:
+
+```json
+{
+  "mcpServers": {
+    "mintly": {
+      "command": "npx",
+      "args": ["-y", "@darkmintis/mintly-cli", "mcp"],
+      "env": {
+        "MINTLY_URL": "https://mintly.<you>.workers.dev",
+        "MINTLY_STATS_TOKEN": "read-only token",
+        "MINTLY_ADMIN_TOKEN": "admin token"
+      }
+    }
+  }
+}
+```
 
 Published CLI (after release): `npx @darkmintis/mintly-cli <command>`, and
 `npx @darkmintis/mintly-cli mcp` as the MCP stdio server command.
