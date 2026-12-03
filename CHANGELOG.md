@@ -6,6 +6,20 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Ingest shield: pre-auth per-IP limit (600/min), per-app key limit
+  (240/min/key+IP), per-app ceiling (6000/min), and a 60s hashed app-key cache
+  so ingest does not read D1 per event.
+- Daily retention cron (`RETENTION_DAYS`, default 400) with CSV export guidance.
+- CLI/MCP/SDK tests and a tag-driven npm release workflow.
+
+### Changed
+
+- `GET /v1/stats` aggregates daily/event/dim totals in SQL (`GROUP BY`) instead
+  of loading every counter row into the Worker.
+- README positioning: who it is for (and not for) plus a comparison table.
+
 ## [0.1.0] - 2026-11-25
 
 ### Added

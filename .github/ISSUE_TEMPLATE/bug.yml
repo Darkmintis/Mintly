@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in Mintly is broken or surprising
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please do not paste tokens, app keys or D1 data.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. deploy with `npm run setup`
+        2. send this event...
+        3. open the dashboard...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Mintly version / commit
+      placeholder: v0.1.0 or commit SHA
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Worker / API in production
+        - `wrangler dev` / local
+        - Dashboard
+        - CLI
+        - MCP server
+        - JS SDK
+        - Setup script
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Redact tokens and keys. `wrangler tail` output is useful.
+      render: shell
