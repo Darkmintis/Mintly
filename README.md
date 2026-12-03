@@ -123,6 +123,9 @@ MCP tools: `mintly_list_apps`, `mintly_query_stats`, `mintly_add_app`,
 `mintly_add_event`. Point agents at [`AGENTS.md`](AGENTS.md) for repo rules and
 end-to-end workflows.
 
+Published CLI (after release): `npx @darkmintis/mintly-cli <command>`, and
+`npx @darkmintis/mintly-cli mcp` as the MCP stdio server command.
+
 ## Privacy
 
 Mintly stores **aggregate counts only**. No IP addresses, user agents, cookies,
