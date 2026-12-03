@@ -52,10 +52,13 @@ Once each package exists on npm:
    - organization/user: `Darkmintis`
    - repository: `Mintly`
    - workflow: `release.yml`
-   - environment: `npm` (create the environment with a required reviewer)
+   - environment: leave blank (the release job does not declare one)
 2. Remove `NODE_AUTH_TOKEN` from `.github/workflows/release.yml`; the job
    already has `id-token: write`.
 3. Delete the `NPM_TOKEN` secret and revoke the granular token.
+
+npm is also deprecating 2FA-bypass tokens for direct publishing, so moving to
+Trusted Publishing is the long-term path.
 
 This gives provenance without a long-lived npm token.
 
