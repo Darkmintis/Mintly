@@ -56,6 +56,19 @@ Pick Plausible/Umami if you need page-level traffic reports and funnels. Pick
 Mintly if you want "which in-product action happened, how often" on your own
 Cloudflare account, with no identity anywhere in the schema.
 
+## Packages
+
+This repo contains the Worker plus two independently published npm packages:
+
+| Path | Package | Purpose |
+|---|---|---|
+| repo root | `mintly-worker` (**private**) | Worker, D1 migrations, dashboard, tests — never published |
+| `sdk/js` | `@darkmintis/mintly` | Zero-dependency browser/Node SDK |
+| `cli` | `@darkmintis/mintly-cli` | CLI + MCP stdio server (`bin: mintly`) |
+
+`npm publish` must be run from `sdk/js` or `cli` (or via the tag workflow), never
+from the repo root.
+
 ## Quick start (self-host)
 
 1. Deploy (creates the Worker, D1, migrations and secrets):
