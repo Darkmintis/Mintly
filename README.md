@@ -6,7 +6,7 @@
 **Privacy-first, anonymous product analytics for Cloudflare Workers.**
 
 Self-host in a few minutes: **one Worker + one D1 database**. Count the things
-that matter — clicks, app opens, button taps, feature use — without cookies,
+that matter - clicks, app opens, button taps, feature use - without cookies,
 consent banners, user IDs, device IDs, IPs, or third-party scripts.
 
 > Status: **v0.1 alpha**, Cloudflare-only. MIT licensed. Agent-first by design.
@@ -62,7 +62,7 @@ This repo contains the Worker plus two independently published npm packages:
 
 | Path | Package | Purpose |
 |---|---|---|
-| repo root | `mintly-worker` (**private**) | Worker, D1 migrations, dashboard, tests — never published |
+| repo root | `mintly-worker` (**private**) | Worker, D1 migrations, dashboard, tests - never published |
 | `sdk/js` | `@darkmintis/mintly` | Zero-dependency browser/Node SDK |
 | `cli` | `@darkmintis/mintly-cli` | CLI + MCP stdio server (`bin: mintly`) |
 
@@ -233,7 +233,7 @@ MCP tools: `mintly_list_apps`, `mintly_query_stats`, `mintly_add_app`,
 end-to-end workflows, or [`llms.txt`](llms.txt) for a compact machine-readable
 map.
 
-Client config (Claude Desktop, Cursor, etc.) — requires Node 20+:
+Client config (Claude Desktop, Cursor, etc.) - requires Node 20+:
 
 ```json
 {
@@ -259,7 +259,7 @@ Published CLI (after release): `npx @darkmintis/mintly-cli <command>`, and
 Mintly stores **aggregate counts only**. No IP addresses, user agents, cookies,
 user IDs, device IDs, referrers, or file contents. Day buckets follow the
 sender's local calendar date; the timezone offset itself is never stored. No
-telemetry inside Mintly itself. Nothing is sent to a third party — you own the
+telemetry inside Mintly itself. Nothing is sent to a third party - you own the
 Worker, the database and the dashboard. See [`SECURITY.md`](SECURITY.md).
 
 ## Cloudflare-only (for now)
@@ -282,4 +282,4 @@ second backend can be added without touching handlers.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).

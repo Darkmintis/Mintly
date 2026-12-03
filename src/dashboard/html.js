@@ -7,7 +7,7 @@ export const DASHBOARD_HTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mintly — privacy-first analytics</title>
+<title>Mintly - privacy-first analytics</title>
 <meta name="description" content="Anonymous, cookie-free product analytics. Clicks, app opens, counts. Self-hosted on Cloudflare.">
 <meta name="theme-color" content="#070b0a">
 <meta name="robots" content="noindex, nofollow">

@@ -1,4 +1,4 @@
-// Mintly — React Native helper (zero dependencies, uses global fetch).
+// Mintly - React Native helper (zero dependencies, uses global fetch).
 //
 //   import { configure, click, appOpen } from './mintly';
 //   configure({ url: 'https://mintly.example.workers.dev', key: 'mk_...' });

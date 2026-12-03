@@ -26,7 +26,7 @@ export function parseTz(raw) {
 
 /**
  * Day key in the sender's local calendar. The offset is used only to pick the
- * bucket and is never stored — the row keeps a date, not a timezone.
+ * bucket and is never stored - the row keeps a date, not a timezone.
  */
 export function dayKey(date = new Date(), tzOffsetMinutes = 0) {
   return utcDay(new Date(date.getTime() + tzOffsetMinutes * 60_000));

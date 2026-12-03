@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Local dashboard preview — no Cloudflare account, no wrangler, no network.
+ * Local dashboard preview - no Cloudflare account, no wrangler, no network.
  *
  * Runs the real Worker code (same router, auth, aggregation, dashboard) against
  * the in-memory D1 stand-in used by the tests, seeded with two weeks of

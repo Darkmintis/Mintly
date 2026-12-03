@@ -1,6 +1,6 @@
 # @darkmintis/mintly
 
-Tiny, dependency-free SDK for [Mintly](../../README.md) — privacy-first, anonymous
+Tiny, dependency-free SDK for [Mintly](../../README.md) - privacy-first, anonymous
 product analytics on Cloudflare (one Worker + one D1).
 
 - **No cookies, no identifiers.** Events are names, button ids and counts.
@@ -43,7 +43,7 @@ app. Never put a `STATS_TOKEN` or `ADMIN_TOKEN` in a client.
 
 | method | description |
 |---|---|
-| `mintly.event(name, dim1?, dim2?, count?)` | queue a custom event (`count` 1–100, default 1) |
+| `mintly.event(name, dim1?, dim2?, count?)` | queue a custom event (`count` 1-100, default 1) |
 | `mintly.click(button, { dim2? })` | queue `ui_click` with `dim1 = button` |
 | `mintly.appOpen({ dim2? })` | queue `app_open` |
 | `mintly.flush()` | send queued events now |
@@ -56,7 +56,7 @@ Options: `flushIntervalMs` (4000), `maxBatch` (8), `maxQueue` (100), and
 Event/dim grammar is enforced server-side: `event` matches
 `^[a-z][a-z0-9_]{1,39}$`; `dim1`/`dim2` are lowercase identifiers
 (`home.red_button`, `android`, `privacy`). Free text, emails, URLs and user ids
-are rejected — that is the point.
+are rejected - that is the point.
 
 ## Privacy
 

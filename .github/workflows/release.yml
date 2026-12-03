@@ -70,7 +70,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Dry run — ${{ matrix.name }}
+      - name: Dry run - ${{ matrix.name }}
         working-directory: ${{ matrix.dir }}
         run: npm publish --dry-run --access public
         env:
@@ -108,7 +108,7 @@ jobs:
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
           if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "$NAME@$VERSION already exists — skipping"
+            echo "$NAME@$VERSION already exists - skipping"
             exit 0
           fi
           npm publish --provenance --access public
