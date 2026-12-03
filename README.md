@@ -1,5 +1,8 @@
 # Mintly
 
+[![CI](https://github.com/Darkmintis/Mintly/actions/workflows/ci.yml/badge.svg)](https://github.com/Darkmintis/Mintly/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Privacy-first, anonymous product analytics for Cloudflare Workers.**
 
 Self-host in a few minutes: **one Worker + one D1 database**. Count the things
@@ -23,6 +26,33 @@ consent banners, user IDs, device IDs, IPs, or third-party scripts.
   React Native, and the web; the optional JS SDK is 0 dependencies.
 - **Deliberately not** a session/retention/heatmap/replay tool. Those need
   identifiers; Mintly refuses them.
+
+## Who it's for
+
+- Indie developers and small teams who want to know which buttons/screens get
+  used without adding a tracking SDK, cookie banner or vendor account.
+- Privacy-sensitive products (health, finance, kids, internal tools) where
+  aggregate counts are enough and user-level analytics is a liability.
+- Agent-heavy workflows: the CLI/MCP server let an agent create apps, declare
+  event names and read stats end-to-end.
+
+**Not for:** funnels, session replay, heatmaps, retention cohorts, A/B tests or
+per-user timelines. Those require identity; Mintly will not add it.
+
+## How it compares
+
+| | Mintly | Plausible | Umami | GA4 |
+|---|---|---|---|---|
+| Hosting | Cloudflare Workers + D1 (yours) | self-host or cloud | self-host or cloud | Google-hosted |
+| Cookies / consent banner | none | none by default | none by default | cookies + consent |
+| Data kept | daily aggregate counts only | pageviews + events | pageviews + events | full event/user data |
+| Per-user analysis | **no, by design** | limited | limited | yes |
+| Cost | Cloudflare free tier | paid cloud / VPS | paid cloud / VPS | free (ad-tech trade-off) |
+| Ops | one Worker + one D1 | server + DB | server + DB | none |
+
+Pick Plausible/Umami if you need page-level traffic reports and funnels. Pick
+Mintly if you want "which in-product action happened, how often" on your own
+Cloudflare account, with no identity anywhere in the schema.
 
 ## Quick start (self-host)
 
@@ -145,8 +175,10 @@ second backend can be added without touching handlers.
 - [API reference](docs/api.md)
 - [Self-hosting guide](docs/self-hosting.md)
 - [Agent guide](AGENTS.md)
+- [Releasing the SDK and CLI](docs/releasing.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## License
 
