@@ -8,10 +8,34 @@
  *   stored, so a database leak never exposes usable keys.
  */
 
-import { getAppByKey } from './db.js';
+import { getAppByHash } from './db.js';
 
 const TEXT = new TextEncoder();
 const KEY_ALPHABET = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/**
+ * Small per-isolate cache of hashed app keys. Avoids one D1 read per ingest
+ * event while keeping rotation/deletion eventual (60s) and never storing raw
+ * keys in memory. Invalid keys are cached too, so a bad key cannot hammer D1.
+ */
+const APP_CACHE_TTL_MS = 60_000;
+const APP_CACHE_MAX = 500;
+const appCache = new Map();
+
+async function lookupApp(env, key) {
+  const keyHash = await sha256Hex(key);
+  const now = Date.now();
+  const cached = appCache.get(keyHash);
+  if (cached && now - cached.at < APP_CACHE_TTL_MS) return cached.row;
+
+  const row = await getAppByHash(env, keyHash);
+  if (appCache.size >= APP_CACHE_MAX) {
+    const oldest = appCache.keys().next().value;
+    if (oldest !== undefined) appCache.delete(oldest);
+  }
+  appCache.set(keyHash, { row, at: now });
+  return row;
+}
 
 export async function sha256Hex(input) {
   const digest = await crypto.subtle.digest('SHA-256', TEXT.encode(input));
@@ -66,7 +90,7 @@ export async function authenticate(request, env) {
   }
   const key = request.headers.get('X-App-Key')?.trim();
   if (!key) return null;
-  const row = await getAppByKey(env, key);
+  const row = await lookupApp(env, key);
   if (!row) return null;
   return { scope: 'app', app: row.app, key };
 }

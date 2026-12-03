@@ -15,6 +15,10 @@ migrations_dir = "migrations"
 DEFAULT_RANGE_DAYS = "7"
 # Set to "1" to reject events whose dim1 is not in the app registry.
 REGISTRY_ENFORCE = "0"
+# Per-isolate ingest limits (requests/minute). Override per deployment.
+INGEST_IP_PER_MINUTE = "600"
+INGEST_KEY_PER_MINUTE = "240"
+INGEST_APP_PER_MINUTE = "6000"
 
 # Secrets (set with `wrangler secret put <NAME>`):
 #   STATS_TOKEN  read-only token used by the dashboard and `mintly stats`

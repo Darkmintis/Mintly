@@ -100,6 +100,21 @@ Your dashboard is read-only; a lost database only loses aggregate counts.
 - Ingest writes one row per event request. At 10 apps × 5k events/day you use
   about 5% of the free write allowance.
 
+## Ingest limits
+
+Defaults live in `wrangler.toml` under `[vars]`; override per deployment:
+
+| var | default | meaning |
+|---|---|---|
+| `INGEST_IP_PER_MINUTE` | `600` | per-IP requests before auth/JSON parsing |
+| `INGEST_KEY_PER_MINUTE` | `240` | per app key + IP |
+| `INGEST_APP_PER_MINUTE` | `6000` | per app across all IPs |
+
+These are per-isolate, in-memory counters: they stop bursts and runaway clients,
+not a determined distributed attacker. For that, put a Cloudflare WAF rate-limit
+rule in front of `/v1/event`. App keys are cached for 60s per isolate (hashed),
+so a key deletion/rotation applies within a minute.
+
 ## Troubleshooting
 
 | symptom | fix |

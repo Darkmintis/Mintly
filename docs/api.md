@@ -37,7 +37,8 @@ The app identity and the local calendar day are assigned by the server. Clients
 cannot send timestamps or app names.
 
 Responses: `202` accepted · `400` invalid body · `401` bad app key ·
-`429` rate limited (240 requests/minute per app + IP, per isolate) · `405`.
+`429` rate limited (600/min per IP pre-auth; 240/min per app+IP; 6000/min per
+app; per isolate and configurable) · `405`.
 
 ---
 
@@ -155,7 +156,15 @@ app,day,event,dim1,dim2,count
 
 ## Limits
 
-- Ingest: 240 requests/minute per app + IP per Worker isolate (in-memory).
+- Ingest, per Worker isolate (in-memory, configurable):
+  - `600` requests/minute per IP — rejected before authentication or parsing,
+    so bad keys cannot force D1 reads;
+  - `240` requests/minute per app + IP;
+  - `6000` requests/minute per app — caps a leaked key used from many IPs.
+  - Override with `INGEST_IP_PER_MINUTE`, `INGEST_KEY_PER_MINUTE`,
+    `INGEST_APP_PER_MINUTE` in `wrangler.toml` `[vars]`.
+- App keys are cached per isolate for 60s (hashed), so ingest does not read D1
+  for every event; rotation/deletion takes up to 60s to apply.
 - Reads: 240 requests/minute per IP per isolate.
 - `count`: 1–100; one row written per ingest for the day bucket.
 - D1 Free: 100k row writes/day, 5M reads/day — plenty for indie-scale apps.
