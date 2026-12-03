@@ -1,4 +1,4 @@
-// Mintly — plain web helper (no build step, no dependencies).
+// Mintly - plain web helper (no build step, no dependencies).
 //
 //   <script src="/mintly.js"></script>
 //   <script>

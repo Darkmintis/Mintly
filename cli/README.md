@@ -1,6 +1,6 @@
 # @darkmintis/mintly-cli
 
-Agent-friendly CLI and MCP stdio server for [Mintly](../README.md) — privacy-first
+Agent-friendly CLI and MCP stdio server for [Mintly](../README.md) - privacy-first
 anonymous analytics on Cloudflare Workers + D1.
 
 - `--json` output and stable exit codes (`0` ok, `1` usage, `2` network/auth,

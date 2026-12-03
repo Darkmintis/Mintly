@@ -13,12 +13,23 @@ semantic versioning.
   so ingest does not read D1 per event.
 - Daily retention cron (`RETENTION_DAYS`, default 400) with CSV export guidance.
 - CLI/MCP/SDK tests and a tag-driven npm release workflow.
+- Setup reuses an existing D1 database and saved tokens, detects wrangler login,
+  and supports `--help`, `--dry-run`, `--skip-deploy` and `--rotate-tokens`.
+- `docs/getting-started.md`, `llms.txt`, and a complete `AGENTS.md` for humans
+  and coding agents.
+- Dashboard daily chart now shows date labels, counts, tooltips, total/average/
+  peak and a collapsible daily data table.
 
 ### Changed
 
 - `GET /v1/stats` aggregates daily/event/dim totals in SQL (`GROUP BY`) instead
   of loading every counter row into the Worker.
 - README positioning: who it is for (and not for) plus a comparison table.
+- Dashboard default app is stored separately from the header selection; changing
+  the header app no longer overwrites the default.
+- Dashboard mobile layout: visible button bars, right-aligned sign-out, tighter
+  padding and scrollable tables/charts.
+- Replaced em/en dashes with hyphens across the UI and docs.
 
 ## [0.1.0] - 2026-11-25
 

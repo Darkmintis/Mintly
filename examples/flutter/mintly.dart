@@ -1,4 +1,4 @@
-// Mintly — Flutter helper (copy into lib/mintly.dart or wrap as a package).
+// Mintly - Flutter helper (copy into lib/mintly.dart or wrap as a package).
 // No permissions, no cookies, no IDs: only aggregate counts leave the device.
 //
 // Configure at build time, so keys never live in source:

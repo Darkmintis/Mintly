@@ -1,5 +1,5 @@
 /**
- * Mintly — privacy-first anonymous analytics for Cloudflare Workers.
+ * Mintly - privacy-first anonymous analytics for Cloudflare Workers.
  *
  * One Worker, one D1 database, one dashboard. No cookies, no user ids, no
  * third-party scripts: only daily counters per app / event / dimension.

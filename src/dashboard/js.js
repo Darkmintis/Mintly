@@ -423,7 +423,7 @@ export const DASHBOARD_JS = `(function () {
             + '</div>';
         }).join('') + '</div>';
       }
-      html += '<p class="card-sub mt-14">Read-only here — the registry is edited with the CLI so it stays in version control.</p></div>';
+      html += '<p class="card-sub mt-14">Read-only here - the registry is edited with the CLI so it stays in version control.</p></div>';
       root.innerHTML = html;
       applyBarWidths(root);
     }).catch(function (err) {
@@ -464,7 +464,7 @@ export const DASHBOARD_JS = `(function () {
       + '<button class="ghost-btn" id="copy-token">Copy token</button></div>'
       + '<div class="settings-row"><div class="kv"><dt>Deployment</dt><dd class="mono">' + esc(origin) + '</dd></div>'
       + '<button class="ghost-btn" id="copy-origin">Copy URL</button></div>'
-      + '<div class="settings-row"><div class="kv"><dt>Privacy</dt><dd>Counts only — no cookies, no IPs, no user or device identifiers.</dd></div></div>'
+      + '<div class="settings-row"><div class="kv"><dt>Privacy</dt><dd>Counts only - no cookies, no IPs, no user or device identifiers.</dd></div></div>'
       + '</div>'
       + '<div class="card card-pad-lg"><div class="card-head"><span class="card-title">CLI</span><span class="card-sub">admin actions</span></div>'
       + '<div class="codeblock"><pre>' + esc(['export MINTLY_URL=' + origin, 'export MINTLY_ADMIN_TOKEN=...', 'mintly app add myapp', 'mintly registry add myapp ui_click --dim1 home.red_button,home.blue_button'].join(String.fromCharCode(10))) + '</pre></div>'

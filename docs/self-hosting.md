@@ -23,9 +23,9 @@ npm run setup               # creates D1, applies migrations, sets secrets, depl
 
 `npm run setup` prints your dashboard URL and two tokens:
 
-- `STATS_TOKEN` — read-only. Paste it into the dashboard; give it to
+- `STATS_TOKEN` - read-only. Paste it into the dashboard; give it to
   read-only agents/dashboards.
-- `ADMIN_TOKEN` — admin. CLI/MCP only; never ship it in an app or dashboard.
+- `ADMIN_TOKEN` - admin. CLI/MCP only; never ship it in an app or dashboard.
 
 Tokens are also written to `.mintly-setup.json` (gitignored). Delete that file
 after saving them somewhere safe.
@@ -139,6 +139,6 @@ logs failures without failing the scheduled event.
 | `CLOUDFLARE_API_TOKEN is not set` | run `npx wrangler login` or export a scoped token |
 | dashboard says "Unauthorized" | you pasted an app key or the admin token; use `STATS_TOKEN` |
 | `No apps yet` | create one: `mintly app add <slug>` |
-| events don't appear | wrong app key, or the request body failed validation (400) — check `wrangler tail` |
+| events don't appear | wrong app key, or the request body failed validation (400) - check `wrangler tail` |
 | all labels show as unregistered | declare them: `mintly registry add` |
 | restore an old D1 | `wrangler d1 time-travel restore mintly --timestamp ...` |

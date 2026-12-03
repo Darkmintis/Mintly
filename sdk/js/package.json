@@ -1,7 +1,7 @@
 {
   "name": "@darkmintis/mintly",
   "version": "0.1.0",
-  "description": "Tiny SDK for Mintly — privacy-first anonymous analytics. Clicks, app opens, counts. No cookies, no identifiers.",
+  "description": "Tiny SDK for Mintly - privacy-first anonymous analytics. Clicks, app opens, counts. No cookies, no identifiers.",
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",

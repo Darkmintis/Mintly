@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * mintly CLI — the agent-friendly interface to a Mintly deployment.
+ * mintly CLI - the agent-friendly interface to a Mintly deployment.
  *
  * Everything the dashboard can read, and everything an admin can change, is a
  * command here with --json output and stable exit codes:
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const EXIT = { OK: 0, USAGE: 1, NETWORK: 2, VALIDATION: 3 };
 
-const HELP = `mintly — privacy-first anonymous analytics for Cloudflare Workers
+const HELP = `mintly - privacy-first anonymous analytics for Cloudflare Workers
 
 Usage:
   mintly app add <slug> [--name <display name>]
@@ -52,7 +52,7 @@ function fail(message, code = EXIT.USAGE) {
 
 function requireUrl(parsed) {
   const url = (parsed.values.url ?? process.env.MINTLY_URL ?? '').replace(/\/+$/, '');
-  if (!url) fail('missing deployment URL — set MINTLY_URL or pass --url', EXIT.USAGE);
+  if (!url) fail('missing deployment URL - set MINTLY_URL or pass --url', EXIT.USAGE);
   return url;
 }
 
@@ -60,7 +60,7 @@ function tokenFor(parsed, kind) {
   if (parsed.values.token) return String(parsed.values.token);
   const value = kind === 'admin' ? process.env.MINTLY_ADMIN_TOKEN : process.env.MINTLY_STATS_TOKEN;
   if (!value) {
-    fail(`missing ${kind === 'admin' ? 'MINTLY_ADMIN_TOKEN' : 'MINTLY_STATS_TOKEN'} — export it or pass --token`, EXIT.USAGE);
+    fail(`missing ${kind === 'admin' ? 'MINTLY_ADMIN_TOKEN' : 'MINTLY_STATS_TOKEN'} - export it or pass --token`, EXIT.USAGE);
   }
   return value;
 }
@@ -83,7 +83,7 @@ async function request(parsed, path, { method = 'GET', body, kind = 'stats' } = 
     if (response.status === 401) {
       message += ` (check ${kind === 'admin' ? 'MINTLY_ADMIN_TOKEN' : 'MINTLY_STATS_TOKEN'} and MINTLY_URL)`;
     } else if (response.status === 429) {
-      message += ' (rate limited — retry in a minute)';
+      message += ' (rate limited - retry in a minute)';
     } else if (response.status === 503) {
       message += ' (run `npm run setup` to create the Worker secrets)';
     }
@@ -106,7 +106,7 @@ async function listApps(parsed) {
   const data = await request(parsed, '/v1/apps');
   if (parsed.values.json) return printJson(data);
   const apps = data.apps ?? [];
-  if (apps.length === 0) return process.stdout.write('No apps yet — create one: mintly app add <slug>\n');
+  if (apps.length === 0) return process.stdout.write('No apps yet - create one: mintly app add <slug>\n');
   printTable(apps, [
     { key: 'app', label: 'app' },
     { key: 'name', label: 'name' },
@@ -154,7 +154,7 @@ async function main() {
       process.stdout.write(`Key (shown once, store it): ${data.key}\n`);
       return;
     }
-    fail('unknown app command — try: mintly app add|list');
+    fail('unknown app command - try: mintly app add|list');
   }
 
   if (command === 'registry') {
@@ -185,7 +185,7 @@ async function main() {
       process.stdout.write(`Registered ${app}/${event} with ${data.dim1.length} dim1 values.\n`);
       return;
     }
-    fail('unknown registry command — try: mintly registry add|list');
+    fail('unknown registry command - try: mintly registry add|list');
   }
 
   if (command === 'stats') {
@@ -199,7 +199,7 @@ async function main() {
 
     const group = parsed.values.group === 'dim1' ? 'dim1' : 'event';
     for (const app of data.apps) {
-      process.stdout.write(`\n${app.name} (${app.app}) — ${app.total} events in ${data.rangeDays}d\n`);
+      process.stdout.write(`\n${app.name} (${app.app}) - ${app.total} events in ${data.rangeDays}d\n`);
       if (group === 'dim1') {
         const rows = app.buttons.map((entry) => ({ label: entry.dim1, count: entry.count }));
         if (rows.length === 0) { process.stdout.write('  no button activity yet\n'); continue; }
@@ -242,7 +242,7 @@ async function main() {
     return;
   }
 
-  fail(`unknown command "${command}" — run mintly help`);
+  fail(`unknown command "${command}" - run mintly help`);
 }
 
 async function runMcp() {

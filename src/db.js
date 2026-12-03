@@ -53,7 +53,7 @@ export async function selectStatsRows(env, { fromDay, app }) {
   return result.results ?? [];
 }
 
-/** Daily totals per app — one row per app per day instead of one per event/dim. */
+/** Daily totals per app - one row per app per day instead of one per event/dim. */
 export async function selectDailyTotals(env, { fromDay, app }) {
   const result = app
     ? await env.DB.prepare(

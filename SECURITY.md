@@ -6,7 +6,7 @@ no cookies, no IP addresses, no user agents, no user or device identifiers.
 ## Reporting a vulnerability
 
 Please report privately via GitHub Security Advisories on
-https://github.com/Darkmintis/Mintly/security/advisories — do not open a public
+https://github.com/Darkmintis/Mintly/security/advisories - do not open a public
 issue for security problems.
 
 Include: affected version/commit, impact, reproduction steps, and any suggested

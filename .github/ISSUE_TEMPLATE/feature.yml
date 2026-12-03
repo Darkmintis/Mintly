@@ -7,7 +7,7 @@ body:
       value: |
         Mintly only stores daily aggregate counts (`app, day, event, dim1, dim2,
         count`). Requests that need user ids, sessions, IPs or free-form
-        properties cannot be accepted — see the README's "Who it's for".
+        properties cannot be accepted - see the README's "Who it's for".
 
   - type: textarea
     id: problem

@@ -3,7 +3,7 @@
  * loaded from anywhere except this deployment.
  */
 export const DASHBOARD_CSS = `/* ==========================================================================
-   Mintly — mint-on-charcoal dashboard
+   Mintly - mint-on-charcoal dashboard
    ========================================================================== */
 
 :root {

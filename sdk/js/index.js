@@ -1,8 +1,8 @@
 /**
- * @darkmintis/mintly — tiny browser/Node SDK for Mintly.
+ * @darkmintis/mintly - tiny browser/Node SDK for Mintly.
  *
  * No cookies, no identifiers: it sends event names, button ids and counts.
- * Fire-and-forget by design — analytics must never break the host app.
+ * Fire-and-forget by design - analytics must never break the host app.
  *
  *   const mintly = createMintly({ url, app: 'blink', key: 'mk_...' });
  *   mintly.click('home.red_button', { platform: 'android' });
