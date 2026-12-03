@@ -37,7 +37,11 @@ Auth:
   or: export CLOUDFLARE_API_TOKEN=...   (Workers Scripts:Edit + D1:Edit)
 
 Output:
-  Dashboard URL and both tokens; also written to .mintly-setup.json (gitignored).`;
+  Dashboard URL and both tokens; also written to .mintly-setup.json (gitignored).
+
+Cron:
+  Retention uses one Cloudflare cron trigger. Free accounts allow 5 total; if
+  yours is full, setup redeploys without the cron and keeps ingest working.`;
 
 function log(message = '') {
   process.stdout.write(`${message}\n`);
@@ -47,7 +51,7 @@ function token() {
   return randomBytes(32).toString('hex');
 }
 
-function run(label, command, commandArgs, input) {
+function run(label, command, commandArgs, input, options = {}) {
   if (DRY_RUN) {
     log(`[dry-run] ${command} ${commandArgs.join(' ')}`);
     return { status: 0, stdout: '', stderr: '' };
@@ -62,12 +66,23 @@ function run(label, command, commandArgs, input) {
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);
   if (result.status !== 0) {
+    if (options.allowFailure) return result;
     log(`\nFAILED: ${label} (exit ${result.status}).`);
     log('  Auth: run `npx wrangler login` or set CLOUDFLARE_API_TOKEN.');
     log('  Docs: docs/getting-started.md');
     process.exit(1);
   }
   return result;
+}
+
+function removeCronTrigger() {
+  const file = new URL('../wrangler.toml', import.meta.url);
+  const source = readFileSync(file, 'utf8');
+  const next = source.replace(/\n?\[triggers\][\s\S]*?(?=\n\[|$)/, '\n');
+  if (next !== source) {
+    writeFileSync(file, next, 'utf8');
+    log('  removed [triggers] from wrangler.toml so deploys work without a free cron slot');
+  }
 }
 
 function capture(commandArgs) {
@@ -175,9 +190,25 @@ function main() {
   run('set STATS_TOKEN (read-only dashboards)', 'npx', ['wrangler', 'secret', 'put', 'STATS_TOKEN'], `${statsToken}\n`);
   run('set ADMIN_TOKEN (CLI admin actions)', 'npx', ['wrangler', 'secret', 'put', 'ADMIN_TOKEN'], `${adminToken}\n`);
 
+  let deployFailed = false;
   if (!SKIP_DEPLOY) {
-    const deploy = run('deploy Worker', 'npx', ['wrangler', 'deploy']);
+    const deploy = run('deploy Worker', 'npx', ['wrangler', 'deploy'], undefined, { allowFailure: true });
     stdout += deploy.stdout ?? '';
+    if (deploy.status !== 0) {
+      const output = `${deploy.stdout ?? ''}\n${deploy.stderr ?? ''}`;
+      if (/cron|schedule|10072/i.test(output)) {
+        log('\nThe Worker deployed, but Cloudflare could not add the retention cron.');
+        log('  Free accounts allow 5 cron triggers; this account is already at the limit.');
+        log('  Redeploying without the cron trigger so ingest and the dashboard work...');
+        removeCronTrigger();
+        const retry = run('deploy Worker without the retention cron', 'npx', ['wrangler', 'deploy'], undefined, { allowFailure: true });
+        stdout += retry.stdout ?? '';
+        if (retry.status !== 0) deployFailed = true;
+        else log('  deployed without cron. Re-add [triggers] when a free slot is available.');
+      } else {
+        deployFailed = true;
+      }
+    }
   }
 
   const url = detectDeployUrl(stdout) || saved?.url || '';
@@ -227,6 +258,11 @@ function main() {
 
   if (!existsSync(new URL('../.dev.vars', import.meta.url))) {
     log('\nLocal development: copy .dev.vars.example to .dev.vars and run `npm run dev`.');
+  }
+
+  if (deployFailed) {
+    log('\nThe Worker deploy failed. Your tokens were saved above; fix the error and run `npm run setup` again.');
+    process.exitCode = 1;
   }
 }
 
