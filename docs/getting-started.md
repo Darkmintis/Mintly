@@ -253,6 +253,7 @@ The admin token is for the CLI/MCP process only.
 | `Too many requests` | reads are limited per isolate; wait a minute |
 | No events appear | check the app key, the event grammar (lowercase identifiers), and the selected day range |
 | Chart has no clock times | Mintly stores daily aggregates only, not per-event timestamps |
+| `reached the Workers Free limit of 5 cron triggers` | setup redeploys without the retention cron; add a cron slot or prune manually |
 | Port 8787 busy in preview | use the port printed by the script |
 | Setup failed halfway | fix the error and re-run; D1 and tokens are reused |
 

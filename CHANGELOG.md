@@ -15,6 +15,8 @@ semantic versioning.
 - CLI/MCP/SDK tests and a tag-driven npm release workflow.
 - Setup reuses an existing D1 database and saved tokens, detects wrangler login,
   and supports `--help`, `--dry-run`, `--skip-deploy` and `--rotate-tokens`.
+- Setup falls back to a cron-less deploy when the Cloudflare account is at the
+  free 5-cron limit, so the Worker/dashboard still install successfully.
 - `docs/getting-started.md`, `llms.txt`, and a complete `AGENTS.md` for humans
   and coding agents.
 - Dashboard daily chart now shows date labels, counts, tooltips, total/average/

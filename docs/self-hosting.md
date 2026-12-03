@@ -132,6 +132,12 @@ Analytics longer than the window is intentionally gone; export CSV first
 (`mintly export`) if you need a historical copy. The cron is idempotent and
 logs failures without failing the scheduled event.
 
+Free accounts allow **5 cron triggers per account**. If your account is already
+at the limit, `npm run setup` keeps the Worker and dashboard working, removes the
+`[triggers]` block, and redeploys without the cron. Re-add the block when a slot
+is free, then deploy again. Without the cron, retention is not automatic: export
+and prune manually.
+
 ## Troubleshooting
 
 | symptom | fix |
