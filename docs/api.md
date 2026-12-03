@@ -168,3 +168,5 @@ app,day,event,dim1,dim2,count
 - Reads: 240 requests/minute per IP per isolate.
 - `count`: 1–100; one row written per ingest for the day bucket.
 - D1 Free: 100k row writes/day, 5M reads/day — plenty for indie-scale apps.
+- `GET /v1/stats` runs three `GROUP BY` queries (daily, event, dim totals)
+  instead of loading every counter row into the Worker.
