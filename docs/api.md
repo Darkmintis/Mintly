@@ -167,6 +167,8 @@ app,day,event,dim1,dim2,count
   for every event; rotation/deletion takes up to 60s to apply.
 - Reads: 240 requests/minute per IP per isolate.
 - `count`: 1–100; one row written per ingest for the day bucket.
+- Retention: a daily cron deletes rows older than `RETENTION_DAYS` (default
+  400, min 30, max 3650). Export CSV before that if you need history.
 - D1 Free: 100k row writes/day, 5M reads/day — plenty for indie-scale apps.
 - `GET /v1/stats` runs three `GROUP BY` queries (daily, event, dim totals)
   instead of loading every counter row into the Worker.

@@ -19,6 +19,11 @@ REGISTRY_ENFORCE = "0"
 INGEST_IP_PER_MINUTE = "600"
 INGEST_KEY_PER_MINUTE = "240"
 INGEST_APP_PER_MINUTE = "6000"
+# Daily cron deletes aggregate rows older than this (30-3650 days).
+RETENTION_DAYS = "400"
+
+[triggers]
+crons = ["0 3 * * *"]
 
 # Secrets (set with `wrangler secret put <NAME>`):
 #   STATS_TOKEN  read-only token used by the dashboard and `mintly stats`

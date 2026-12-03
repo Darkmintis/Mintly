@@ -6,6 +6,7 @@
  */
 
 import { authenticate, hasScope } from './auth.js';
+import { pruneOldEvents } from './cleanup.js';
 import { DASHBOARD_HEADERS, error, json } from './http.js';
 import { handleCreateApp, handlePutRegistry } from './routes/admin.js';
 import { handleEvent } from './routes/events.js';
@@ -93,6 +94,14 @@ export default {
       console.error('mintly: unhandled error', cause);
       return error(500, 'Internal error');
     }
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      pruneOldEvents(env).catch((cause) => {
+        console.error('mintly: retention cleanup failed', cause);
+      }),
+    );
   },
 };
 

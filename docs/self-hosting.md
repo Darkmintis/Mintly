@@ -115,6 +115,23 @@ not a determined distributed attacker. For that, put a Cloudflare WAF rate-limit
 rule in front of `/v1/event`. App keys are cached for 60s per isolate (hashed),
 so a key deletion/rotation applies within a minute.
 
+## Retention
+
+A daily cron (`0 3 * * *`) deletes aggregate rows older than `RETENTION_DAYS`
+(default `400`, min 30, max 3650):
+
+```toml
+[vars]
+RETENTION_DAYS = "400"
+
+[triggers]
+crons = ["0 3 * * *"]
+```
+
+Analytics longer than the window is intentionally gone; export CSV first
+(`mintly export`) if you need a historical copy. The cron is idempotent and
+logs failures without failing the scheduled event.
+
 ## Troubleshooting
 
 | symptom | fix |
