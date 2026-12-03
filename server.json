@@ -1,0 +1,46 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.Darkmintis/mintly",
+  "description": "Anonymous product analytics for Cloudflare Workers: query counts and manage apps.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/Darkmintis/Mintly",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registry_type": "npm",
+      "identifier": "@darkmintis/mintly-cli",
+      "version": "0.1.0",
+      "runtime_hint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "package_arguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environment_variables": [
+        {
+          "name": "MINTLY_URL",
+          "description": "Deployment origin, e.g. https://mintly.you.workers.dev",
+          "is_required": true
+        },
+        {
+          "name": "MINTLY_STATS_TOKEN",
+          "description": "Read-only token for stats and registry reads",
+          "is_required": true,
+          "is_secret": true
+        },
+        {
+          "name": "MINTLY_ADMIN_TOKEN",
+          "description": "Admin token for app and registry writes",
+          "is_required": false,
+          "is_secret": true
+        }
+      ]
+    }
+  ]
+}
