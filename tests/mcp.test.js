@@ -4,9 +4,10 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const SERVER = fileURLToPath(new URL('../cli/mcp-server.mjs', import.meta.url));
+const CLI = fileURLToPath(new URL('../cli/mintly.mjs', import.meta.url));
 
-function startServer() {
-  const child = spawn(process.execPath, [SERVER], { stdio: ['pipe', 'pipe', 'inherit'] });
+function startServer(args = [SERVER]) {
+  const child = spawn(process.execPath, args, { stdio: ['pipe', 'pipe', 'inherit'] });
   child.stdout.setEncoding('utf8');
   let buffer = '';
   const messages = [];
@@ -19,8 +20,7 @@ function startServer() {
       const line = buffer.slice(0, index).trim();
       buffer = buffer.slice(index + 1);
       if (!line) continue;
-      const message = JSON.parse(line);
-      messages.push(message);
+      messages.push(JSON.parse(line));
       for (const waiter of waiters.splice(0)) waiter();
     }
   });
@@ -31,7 +31,6 @@ function startServer() {
 
   async function next(timeoutMs = 5_000) {
     const start = messages.length;
-    if (messages.length > start) return messages[start];
     await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('MCP response timeout')), timeoutMs);
       waiters.push(() => {
@@ -45,25 +44,29 @@ function startServer() {
   return { child, send, next };
 }
 
+function initialize(server) {
+  server.send({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'initialize',
+    params: {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'test', version: '1.0.0' },
+    },
+  });
+  return server.next();
+}
+
 test('MCP server initializes and exposes the four Mintly tools', async () => {
-  const { child, send, next } = startServer();
+  const server = startServer();
   try {
-    send({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'initialize',
-      params: {
-        protocolVersion: '2025-06-18',
-        capabilities: {},
-        clientInfo: { name: 'test', version: '1.0.0' },
-      },
-    });
-    const init = await next();
+    const init = await initialize(server);
     assert.equal(init.result.serverInfo.name, 'mintly');
     assert.equal(init.result.protocolVersion, '2025-06-18');
 
-    send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-    const tools = await next();
+    server.send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    const tools = await server.next();
     const names = tools.result.tools.map((tool) => tool.name).sort();
     assert.deepEqual(names, [
       'mintly_add_app',
@@ -72,6 +75,16 @@ test('MCP server initializes and exposes the four Mintly tools', async () => {
       'mintly_query_stats',
     ]);
   } finally {
-    child.kill();
+    server.child.kill();
+  }
+});
+
+test('mintly mcp proxies stdio to the bundled server', async () => {
+  const server = startServer([CLI, 'mcp']);
+  try {
+    const init = await initialize(server);
+    assert.equal(init.result.serverInfo.name, 'mintly');
+  } finally {
+    server.child.kill();
   }
 });

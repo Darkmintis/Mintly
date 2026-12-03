@@ -46,6 +46,7 @@ For local secrets, copy `.dev.vars.example` to `.dev.vars` and use any values.
 
 ## Release
 
-- Tag `v0.x.y`; the SDK under `sdk/js` is published separately
-  (`@darkmintis/mintly`) once it stabilises.
+- Bump both package versions (`sdk/js` and `cli`) together, update the
+  changelog, then tag `v0.x.y`; `.github/workflows/release.yml` publishes both
+  scoped packages with provenance. See [docs/releasing.md](docs/releasing.md).
 - Migrations are applied with `wrangler d1 migrations apply mintly --remote`.

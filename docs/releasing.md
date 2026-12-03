@@ -5,11 +5,14 @@ Both npm packages are versioned together and published by
 
 ## One-time setup
 
-- Create an npm automation token with publish access to `@darkmintis`, add it
-  as the `NPM_TOKEN` repository secret.
+- Create an npm granular token with **publish** access to the `@darkmintis`
+  scope (not “All packages”, no organization permissions) and add it as the
+  `NPM_TOKEN` repository secret.
 - Confirm both package names are available:
   - `@darkmintis/mintly` (`sdk/js`)
   - `@darkmintis/mintly-cli` (`cli`)
+- Never run `npm publish` from the repo root; it is the private
+  `mintly-worker` project and its name collides with an unrelated npm package.
 
 ## Checklist
 
@@ -26,7 +29,13 @@ Both npm packages are versioned together and published by
 5. Check the Release workflow; verify with `npm view @darkmintis/mintly version`
    and `npx @darkmintis/mintly-cli help`.
 
-## Dry run locally
+## Dry run
+
+Preferred: GitHub → **Actions → Release → Run workflow**, leaving `publish`
+unchecked. It authenticates, checks versions and runs `npm publish --dry-run`
+for both packages without uploading.
+
+Offline:
 
 ```bash
 cd sdk/js && npm pack --dry-run
@@ -34,3 +43,26 @@ cd ../../cli && npm pack --dry-run
 ```
 
 `npm publish --dry-run` also validates metadata without uploading.
+
+## After the first publish: Trusted Publishing
+
+Once each package exists on npm:
+
+1. npm → package → **Settings → Trusted publishing** → add GitHub:
+   - organization/user: `Darkmintis`
+   - repository: `Mintly`
+   - workflow: `release.yml`
+   - environment: `npm` (create the environment with a required reviewer)
+2. Remove `NODE_AUTH_TOKEN` from `.github/workflows/release.yml`; the job
+   already has `id-token: write`.
+3. Delete the `NPM_TOKEN` secret and revoke the granular token.
+
+This gives provenance without a long-lived npm token.
+
+## MCP registry
+
+`server.json` is the MCP registry manifest for
+`io.github.Darkmintis/mintly`; it points at `@darkmintis/mintly-cli` with the
+`mcp` argument. Publish it with the official `mcp-publisher` tool after the npm
+packages are live (the registry rejects manifests whose package version does not
+exist).

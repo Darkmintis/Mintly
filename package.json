@@ -1,8 +1,8 @@
 {
-  "name": "mintly",
+  "name": "mintly-worker",
   "version": "0.1.0",
   "private": true,
-  "description": "Privacy-first anonymous product analytics for Cloudflare Workers. Clicks, opens, and counts — no cookies, no identifiers, no third parties.",
+  "description": "Private Worker project for Mintly. The published packages live in sdk/js and cli.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -18,9 +18,6 @@
     "mcp": "node cli/mcp-server.mjs",
     "db:migrate": "wrangler d1 migrations apply mintly --remote",
     "db:migrate:local": "wrangler d1 migrations apply mintly --local"
-  },
-  "bin": {
-    "mintly": "./cli/mintly.mjs"
   },
   "keywords": [
     "analytics",
