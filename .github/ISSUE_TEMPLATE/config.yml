@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/Darkmintis/Mintly/security/policy
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Question / setup help
+    url: https://github.com/Darkmintis/Mintly/discussions
+    about: Ask usage and self-hosting questions here.
