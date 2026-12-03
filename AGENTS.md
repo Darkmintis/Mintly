@@ -230,7 +230,7 @@ mode. The root `mintly-worker` package is never published.
 
 ## Testing and definition of done
 
-- `node --test "tests/**/*.test.js"` passes (currently 51 tests).
+- `node --test "tests/**/*.test.js"` passes (currently 52 tests).
 - Coverage stays above the CI gate: 85% lines, 70% branches, 80% functions.
 - No new dependencies; no PII fields; no inline scripts/styles in dashboard HTML.
 - New dashboard behavior is checked in `npm run preview` (desktop and mobile).
@@ -244,6 +244,9 @@ mode. The root `mintly-worker` package is never published.
 - Rate limits are per-isolate, in-memory; use Cloudflare WAF rules for serious
   abuse protection. App keys are cached for 60s, so deletion/rotation takes up
   to a minute.
+- Cloudflare Free allows 5 cron triggers per account. Setup falls back to a
+  deploy without the retention cron when the account is full; prune manually or
+  re-add `[triggers]` when a slot is free.
 - npm packages are not published yet; use the repo CLI/SDK until the `v0.1.0`
   release workflow runs.
 - MCP is a hand-written stdio JSON-RPC loop (no official SDK) and is tested
