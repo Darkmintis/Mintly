@@ -7,11 +7,35 @@ export const DASHBOARD_JS = `(function () {
   'use strict';
 
   var TOKEN_KEY = 'mintly_token';
-  var APP_KEY = 'mintly_app';
+  var DEFAULT_APP_KEY = 'mintly_default_app';
+  var LEGACY_APP_KEY = 'mintly_app';
+
+  function readPreferredApp() {
+    try {
+      var preferred = localStorage.getItem(DEFAULT_APP_KEY) || '';
+      if (!preferred) {
+        // Migrate the old "last selected app" into an explicit default once.
+        preferred = localStorage.getItem(LEGACY_APP_KEY) || '';
+        if (preferred) localStorage.setItem(DEFAULT_APP_KEY, preferred);
+      }
+      localStorage.removeItem(LEGACY_APP_KEY);
+      return preferred;
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function writePreferredApp(app) {
+    try {
+      if (app) localStorage.setItem(DEFAULT_APP_KEY, app);
+      else localStorage.removeItem(DEFAULT_APP_KEY);
+    } catch (err) {}
+  }
+
   var state = {
     token: sessionStorage.getItem(TOKEN_KEY) || '',
     days: 7,
-    app: localStorage.getItem(APP_KEY) || '',
+    app: readPreferredApp(),
     apps: [],
     tab: 'overview',
     data: null,
@@ -103,27 +127,139 @@ export const DASHBOARD_JS = `(function () {
     return type.indexOf('application/json') !== -1 ? res.json() : res.text();
   }
 
-  // ---------- sparkline ---------------------------------------------------
+  // ---------- chart -------------------------------------------------------
 
-  function sparkline(values) {
-    var w = 600, h = 92, pad = 6;
-    var max = Math.max.apply(null, values.concat([1]));
-    var step = values.length > 1 ? (w - pad * 2) / (values.length - 1) : 0;
-    var points = values.map(function (v, i) {
-      var x = (pad + i * step).toFixed(1);
-      var y = (h - pad - (v / max) * (h - pad * 2)).toFixed(1);
-      return x + ',' + y;
+  function combinedPoints() {
+    var apps = visibleApps();
+    if (apps.length === 0) return [];
+    var base = apps[0].series || [];
+    return base.map(function (point, index) {
+      return {
+        day: point.day,
+        count: sum(apps.map(function (a) { return a.series[index] ? a.series[index].count : 0; }))
+      };
     });
-    var line = points.join(' ');
-    var area = '0,' + h + ' ' + line + ' ' + w + ',' + h;
-    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-label="Daily events">'
-      + '<defs><linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1">'
-      + '<stop offset="0" stop-color="rgba(94,234,212,0.32)"/>'
+  }
+
+  function niceMax(value) {
+    if (value <= 4) return 4;
+    var power = Math.pow(10, Math.floor(Math.log(value) / Math.LN10));
+    var scaled = value / power;
+    var step = scaled <= 1 ? 1 : scaled <= 2 ? 2 : scaled <= 5 ? 5 : 10;
+    return step * power;
+  }
+
+  function dayObject(day) {
+    var parts = String(day || '').split('-');
+    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  }
+
+  function formatDayShort(day) {
+    var date = dayObject(day);
+    if (isNaN(date.getTime())) return day;
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  function formatDayLong(day) {
+    var date = dayObject(day);
+    if (isNaN(date.getTime())) return day;
+    return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function chartTable(points, total) {
+    var rows = points.slice().reverse().map(function (point) {
+      var share = total > 0 ? Math.round((point.count / total) * 100) : 0;
+      return '<tr><td>' + esc(formatDayLong(point.day)) + '</td>'
+        + '<td class="num">' + fmt(point.count) + '</td>'
+        + '<td class="num muted">' + share + '%</td></tr>';
+    }).join('');
+    return '<details class="chart-data"><summary>Daily data (' + points.length + ' days)</summary>'
+      + '<div class="chart-table-wrap"><table class="chart-table">'
+      + '<thead><tr><th>Date</th><th class="num">Events</th><th class="num">Share</th></tr></thead>'
+      + '<tbody>' + rows + '</tbody></table></div></details>';
+  }
+
+  function dailyChart(points) {
+    if (points.length === 0) {
+      return '<div class="empty"><div class="empty-title">No days to show</div>'
+        + '<div class="empty-sub">Send an event and the daily chart will appear here.</div></div>';
+    }
+
+    var total = sum(points.map(function (point) { return point.count; }));
+    var maxCount = Math.max.apply(null, points.map(function (point) { return point.count; }).concat([0]));
+    var max = niceMax(maxCount);
+    var width = 900;
+    var height = 250;
+    var left = 46;
+    var right = 16;
+    var top = 14;
+    var bottom = 34;
+    var innerW = width - left - right;
+    var innerH = height - top - bottom;
+    var best = points.reduce(function (winner, point) {
+      return point.count > winner.count ? point : winner;
+    }, points[0]);
+    var average = total / points.length;
+
+    function xAt(index) {
+      if (points.length === 1) return left + innerW / 2;
+      return left + (index * innerW) / (points.length - 1);
+    }
+    function yAt(value) {
+      return top + innerH - (value / max) * innerH;
+    }
+
+    var grid = '';
+    for (var tick = 0; tick <= 4; tick += 1) {
+      var value = (max * tick) / 4;
+      var y = yAt(value);
+      grid += '<line class="chart-grid" x1="' + left + '" x2="' + (width - right) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'
+        + '<text class="chart-tick" x="' + (left - 9) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end">' + fmt(Math.round(value)) + '</text>';
+    }
+
+    var linePoints = points.map(function (point, index) {
+      return xAt(index).toFixed(1) + ',' + yAt(point.count).toFixed(1);
+    }).join(' ');
+
+    var area = left + ',' + (height - bottom) + ' ' + linePoints + ' ' + (width - right) + ',' + (height - bottom);
+
+    var dots = points.map(function (point, index) {
+      return '<circle class="chart-dot" cx="' + xAt(index).toFixed(1) + '" cy="' + yAt(point.count).toFixed(1) + '" r="3">'
+        + '<title>' + esc(formatDayLong(point.day)) + ': ' + fmt(point.count) + ' events</title></circle>';
+    }).join('');
+
+    var every = Math.max(1, Math.ceil(points.length / 7));
+    var labelIndexes = [0];
+    for (var index = every; index < points.length - 1; index += every) labelIndexes.push(index);
+    if (points.length > 1) labelIndexes.push(points.length - 1);
+    var labels = labelIndexes.filter(function (value, position, list) {
+      return list.indexOf(value) === position;
+    }).map(function (value) {
+      return '<text class="chart-tick chart-x-label" x="' + xAt(value).toFixed(1) + '" y="' + (height - 10) + '">'
+        + esc(formatDayShort(points[value].day)) + '</text>';
+    }).join('');
+
+    var summary = '<div class="chart-summary">'
+      + '<span><b>' + fmt(total) + '</b> events</span>'
+      + '<span><b>' + fmt(Math.round(average * 10) / 10) + '</b> avg/day</span>'
+      + '<span><b>' + fmt(best.count) + '</b> peak on ' + esc(formatDayShort(best.day)) + '</span>'
+      + '</div>';
+
+    var svg = '<div class="chart-scroll"><svg class="chart-svg" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Daily events from '
+      + esc(formatDayShort(points[0].day)) + ' to ' + esc(formatDayShort(points[points.length - 1].day)) + ', total ' + fmt(total) + ' events">'
+      + '<defs><linearGradient id="chartfill" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="rgba(94,234,212,0.30)"/>'
       + '<stop offset="1" stop-color="rgba(94,234,212,0)"/>'
       + '</linearGradient></defs>'
-      + '<polygon points="' + area + '" fill="url(#sparkfill)"/>'
-      + '<polyline points="' + line + '" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-      + '</svg>';
+      + grid
+      + '<polygon class="chart-area" points="' + area + '"/>'
+      + '<polyline class="chart-line" points="' + linePoints + '"/>'
+      + '<line class="chart-axis" x1="' + left + '" x2="' + (width - right) + '" y1="' + (height - bottom) + '" y2="' + (height - bottom) + '"/>'
+      + dots
+      + labels
+      + '</svg></div>';
+
+    return summary + svg + chartTable(points, total);
   }
 
   function barList(items, valueOf, labelOf, limit) {
@@ -153,17 +289,6 @@ export const DASHBOARD_JS = `(function () {
     if (!state.data) return [];
     if (!state.app) return state.data.apps;
     return state.data.apps.filter(function (a) { return a.app === state.app; });
-  }
-
-  function combinedSeries() {
-    var apps = visibleApps();
-    if (apps.length === 0) return [];
-    var length = apps[0].series.length;
-    var out = [];
-    for (var i = 0; i < length; i++) {
-      out.push(sum(apps.map(function (a) { return a.series[i] ? a.series[i].count : 0; })));
-    }
-    return out;
   }
 
   function allTop() {
@@ -215,7 +340,7 @@ export const DASHBOARD_JS = `(function () {
     var today = sum(apps.map(function (a) { return a.today; }));
     var clicks = eventCount('ui_click');
     var opens = eventCount('app_open') + eventCount('app_launch');
-    var series = combinedSeries();
+    var series = combinedPoints();
     var warn = unregistered();
 
     var kpis = '<div class="grid kpis">'
@@ -231,8 +356,8 @@ export const DASHBOARD_JS = `(function () {
       + '. Add them with <code>mintly registry add</code> so typos stay visible.</div></div>';
 
     var sparkCard = '<div class="card card-pad-lg span-all"><div class="card-head">'
-      + '<span class="card-title">Daily events</span><span class="card-sub">' + state.data.rangeDays + ' days</span></div>'
-      + '<div class="spark">' + sparkline(series) + '</div></div>';
+      + '<span class="card-title">Daily events</span><span class="card-sub">' + state.data.rangeDays + ' days · local calendar</span></div>'
+      + dailyChart(series) + '</div>';
 
     var topCard = '<div class="card"><div class="card-head"><span class="card-title">Most clicked buttons</span>'
       + '<span class="card-sub">' + esc(currentAppName()) + '</span></div>'
@@ -243,7 +368,7 @@ export const DASHBOARD_JS = `(function () {
 
     var eventsCard = '<div class="card card-pad-lg span-all"><div class="card-head">'
       + '<span class="card-title">Events</span><span class="card-sub">' + esc(currentAppName()) + '</span></div>'
-      + '<table class="table"><thead><tr><th>Event</th><th class="num">Count</th><th class="num">Share</th></tr></thead><tbody>'
+      + '<div class="table-wrap"><table class="table"><thead><tr><th>Event</th><th class="num">Count</th><th class="num">Share</th></tr></thead><tbody>'
       + (function () {
         var merged = {};
         visibleApps().forEach(function (a) {
@@ -257,7 +382,7 @@ export const DASHBOARD_JS = `(function () {
             + '<td class="num muted">' + Math.round((r.count / Math.max(total, 1)) * 100) + '%</td></tr>';
         }).join('');
       })()
-      + '</tbody></table></div>';
+      + '</tbody></table></div></div>';
 
     root.innerHTML = kpis + warnHtml + '<div class="split">' + sparkCard + topCard + eventsCard + '</div>';
     applyBarWidths(root);
@@ -319,8 +444,9 @@ export const DASHBOARD_JS = `(function () {
     var curlStats = ['curl ' + origin + '/v1/stats?days=7',
       '  -H "Authorization: Bearer $STATS_TOKEN"'].join(sep);
     var apps = state.apps;
-    var appOptions = apps.map(function (a) {
-      return '<option value="' + esc(a.app) + '"' + (a.app === state.app ? ' selected' : '') + '>' + esc(a.name) + '</option>';
+    var preferred = readPreferredApp();
+    var appOptions = '<option value="">Automatic (first app)</option>' + apps.map(function (a) {
+      return '<option value="' + esc(a.app) + '"' + (a.app === preferred ? ' selected' : '') + '>' + esc(a.name) + '</option>';
     }).join('');
     root.innerHTML = '<div class="split">'
       + '<div class="card card-pad-lg"><div class="card-head"><span class="card-title">Ingest endpoint</span><span class="card-sub">POST</span></div>'
@@ -330,7 +456,7 @@ export const DASHBOARD_JS = `(function () {
       + '<div class="codeblock"><button class="copy-btn" data-copy="' + esc(curlStats) + '">Copy</button><pre>' + esc(curlStats) + '</pre></div>'
       + '</div>'
       + '<div class="card card-pad-lg"><div class="card-head"><span class="card-title">Preferences</span><span class="card-sub">saved in this browser</span></div>'
-      + '<div class="settings-row"><div class="kv"><dt>Default app</dt><dd>Selected automatically when you open the dashboard.</dd></div>'
+      + '<div class="settings-row settings-row-stack"><div class="kv"><dt>Default app</dt><dd>Opens automatically next time you visit. Changing the app in the header does not change this.</dd></div>'
       + '<select id="default-app" class="select" aria-label="Default app">' + appOptions + '</select></div>'
       + '</div>'
       + '<div class="card card-pad-lg"><div class="card-head"><span class="card-title">Access</span><span class="card-sub">read-only token</span></div>'
@@ -350,10 +476,8 @@ export const DASHBOARD_JS = `(function () {
     if (copyOrigin) copyOrigin.addEventListener('click', function () { copy(origin); });
     var defaultApp = document.getElementById('default-app');
     if (defaultApp) defaultApp.addEventListener('change', function (e) {
-      state.app = e.target.value;
-      try { localStorage.setItem(APP_KEY, state.app); } catch (err) {}
-      document.getElementById('app-select').value = state.app;
-      refresh();
+      writePreferredApp(e.target.value);
+      toast(e.target.value ? 'Default app saved' : 'Default app cleared');
     });
     $$('[data-copy]', root).forEach(function (btn) {
       btn.addEventListener('click', function () { copy(btn.getAttribute('data-copy')); });
@@ -414,11 +538,10 @@ export const DASHBOARD_JS = `(function () {
       return '<option value="' + esc(a.app) + '">' + esc(a.name) + '</option>';
     }).join('');
     var known = apps.some(function (a) { return a.app === state.app; });
-    if (!known) state.app = apps.length > 0 ? apps[0].app : '';
-    if (state.app) {
-      select.value = state.app;
-      try { localStorage.setItem(APP_KEY, state.app); } catch (err) {}
-    }
+    var preferred = readPreferredApp();
+    var preferredKnown = apps.some(function (a) { return a.app === preferred; });
+    if (!known) state.app = preferredKnown ? preferred : (apps.length > 0 ? apps[0].app : '');
+    if (state.app) select.value = state.app;
   }
 
   function bindUi() {
@@ -434,7 +557,6 @@ export const DASHBOARD_JS = `(function () {
     });
     document.getElementById('app-select').addEventListener('change', function (e) {
       state.app = e.target.value;
-      try { localStorage.setItem(APP_KEY, state.app); } catch (err) {}
       if (state.tab === 'overview') refresh();
       if (state.tab === 'registry') renderRegistry();
       if (state.tab === 'settings') renderSettings();
