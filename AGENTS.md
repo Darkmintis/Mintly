@@ -247,8 +247,8 @@ mode. The root `mintly-worker` package is never published.
 - Cloudflare Free allows 5 cron triggers per account. Setup falls back to a
   deploy without the retention cron when the account is full; prune manually or
   re-add `[triggers]` when a slot is free.
-- npm packages are not published yet; use the repo CLI/SDK until the `v0.1.0`
-  release workflow runs.
+- Published packages: `@darkmintis/mintly@0.1.0` and
+  `@darkmintis/mintly-cli@0.1.0`; publish new versions through the tag workflow.
 - MCP is a hand-written stdio JSON-RPC loop (no official SDK) and is tested
   directly; the manifest is `server.json`.
 

@@ -6,8 +6,19 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-03
+
 ### Added
 
+- Cloudflare Worker + D1 backend: `POST /v1/event`, `GET /v1/stats`,
+  apps/registry/CSV export, health endpoint.
+- Same-origin dashboard (strict CSP) with overview, registry and settings.
+- Agent-first CLI (`--json`, stable exit codes), MCP stdio server and
+  one-command `setup` script.
+- Optional zero-dependency JS SDK (`@darkmintis/mintly`) with types, batching
+  and local-day bucketing.
+- Flutter, React Native and web examples; local preview with seeded demo apps.
+- Docs: README, AGENTS.md, API reference, self-hosting, security, contributing.
 - Ingest shield: pre-auth per-IP limit (600/min), per-app key limit
   (240/min/key+IP), per-app ceiling (6000/min), and a 60s hashed app-key cache
   so ingest does not read D1 per event.
@@ -32,17 +43,3 @@ semantic versioning.
 - Dashboard mobile layout: visible button bars, right-aligned sign-out, tighter
   padding and scrollable tables/charts.
 - Replaced em/en dashes with hyphens across the UI and docs.
-
-## [0.1.0] - 2026-11-25
-
-### Added
-
-- Cloudflare Worker + D1 backend: `POST /v1/event`, `GET /v1/stats`,
-  apps/registry/CSV export, health endpoint.
-- Same-origin dashboard (strict CSP) with overview, registry and settings.
-- Agent-first CLI (`--json`, stable exit codes), MCP stdio server and
-  one-command `setup` script.
-- Optional zero-dependency JS SDK (`@darkmintis/mintly`) with types, batching
-  and local-day bucketing.
-- Flutter, React Native and web examples; local preview with seeded demo apps.
-- Docs: README, AGENTS.md, API reference, self-hosting, security, contributing.

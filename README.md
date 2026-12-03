@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Darkmintis/Mintly/actions/workflows/ci.yml/badge.svg)](https://github.com/Darkmintis/Mintly/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![npm SDK](https://img.shields.io/npm/v/%40darkmintis%2Fmintly?label=%40darkmintis%2Fmintly)](https://www.npmjs.com/package/@darkmintis/mintly)
+[![npm CLI](https://img.shields.io/npm/v/%40darkmintis%2Fmintly-cli?label=%40darkmintis%2Fmintly-cli)](https://www.npmjs.com/package/@darkmintis/mintly-cli)
 
 **Privacy-first, anonymous product analytics for Cloudflare Workers.**
 
@@ -9,7 +11,7 @@ Self-host in a few minutes: **one Worker + one D1 database**. Count the things
 that matter - clicks, app opens, button taps, feature use - without cookies,
 consent banners, user IDs, device IDs, IPs, or third-party scripts.
 
-> Status: **v0.1 alpha**, Cloudflare-only. MIT licensed. Agent-first by design.
+> Status: **v0.1.0 released**, Cloudflare-only. MIT licensed. Agent-first by design.
 > Runs on **Node 24** (see `.nvmrc`); the CLI and tests also work on Node 20+.
 
 ![Mintly dashboard showing totals, daily events, most clicked buttons and events](docs/dashboard.png)
@@ -157,7 +159,7 @@ mintly.click('home.cta', { dim2: 'web' });
 mintly.event('signup_completed', 'pro');
 ```
 
-Once the npm release is published, install it instead:
+Install the SDK:
 
 ```bash
 npm install @darkmintis/mintly
@@ -251,7 +253,7 @@ Client config (Claude Desktop, Cursor, etc.) - requires Node 20+:
 }
 ```
 
-Published CLI (after release): `npx @darkmintis/mintly-cli <command>`, and
+CLI via npx: `npx @darkmintis/mintly-cli <command>`, and
 `npx @darkmintis/mintly-cli mcp` as the MCP stdio server command.
 
 ## Privacy

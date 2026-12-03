@@ -192,10 +192,14 @@ node cli/mintly.mjs stats --app myapp --days 7 --group dim1 --json
 
 ### JavaScript / TypeScript
 
-Until the npm release is public, import the SDK from the repo:
+Install the SDK:
+
+```bash
+npm install @darkmintis/mintly
+```
 
 ```js
-import { createMintly } from './Mintly/sdk/js/index.js';
+import { createMintly } from '@darkmintis/mintly';
 
 const mintly = createMintly({
   url: 'https://mintly.<you>.workers.dev',
@@ -207,8 +211,6 @@ mintly.appOpen({ dim2: 'web' });
 mintly.click('home.cta', { dim2: 'web' });
 mintly.event('signup_completed', 'pro');
 ```
-
-After publishing: `npm install @darkmintis/mintly`.
 
 ### Flutter / React Native / other
 

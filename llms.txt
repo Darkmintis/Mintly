@@ -54,8 +54,7 @@ curl -X POST "$MINTLY_URL/v1/event" \
   -d '{"event":"ui_click","dim1":"home.cta","dim2":"web"}'
 ```
 
-JavaScript SDK (published as `@darkmintis/mintly`; until release import
-`./sdk/js/index.js`):
+JavaScript SDK (`@darkmintis/mintly`, published at 0.1.0):
 
 ```js
 import { createMintly } from '@darkmintis/mintly';
@@ -121,4 +120,4 @@ MCP tools: `mintly_list_apps`, `mintly_query_stats`, `mintly_add_app`,
 - Cloudflare-only; preview uses an in-memory D1 stand-in.
 - Ingest/read limits are per-isolate and in-memory; use Cloudflare WAF for serious abuse.
 - Retention: `RETENTION_DAYS` (default 400) via daily cron.
-- npm packages are release-ready but not yet published (v0.1.0 pending).
+- Published: `@darkmintis/mintly@0.1.0`, `@darkmintis/mintly-cli@0.1.0`.
