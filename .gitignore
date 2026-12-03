@@ -9,3 +9,6 @@ node_modules/
 coverage/
 dist/
 .mintly-setup.json
+
+# Personal notes and reviews (never published)
+.local/
