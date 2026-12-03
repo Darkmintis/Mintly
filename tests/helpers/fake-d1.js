@@ -14,6 +14,23 @@ export class FakeD1 {
   }
 }
 
+function groupRows(db, sql, args, fields) {
+  const [fromDay, app] = args;
+  const filterApp = sql.includes('AND app = ?');
+  const dimsOnly = fields.includes('dim1');
+  const buckets = new Map();
+  for (const row of db.events.values()) {
+    if (row.day < fromDay) continue;
+    if (filterApp && row.app !== app) continue;
+    if (dimsOnly && !row.dim1) continue;
+    const key = fields.map((field) => row[field]).join('\u0000');
+    const current = buckets.get(key) ?? Object.fromEntries(fields.map((field) => [field, row[field]]));
+    current.count = (current.count ?? 0) + (Number(row.count) || 0);
+    buckets.set(key, current);
+  }
+  return [...buckets.values()];
+}
+
 class FakeStatement {
   constructor(db, sql) {
     this.db = db;
@@ -41,6 +58,15 @@ class FakeStatement {
   async all() {
     if (this.sql.startsWith('SELECT app, name, created_at FROM apps ORDER BY app')) {
       return { results: this.db.apps.slice().sort((a, b) => a.app.localeCompare(b.app)) };
+    }
+    if (this.sql.startsWith('SELECT app, day, SUM(count) AS count FROM events_daily')) {
+      return { results: groupRows(this.db, this.sql, this.args, ['app', 'day']) };
+    }
+    if (this.sql.startsWith('SELECT app, event, SUM(count) AS count FROM events_daily')) {
+      return { results: groupRows(this.db, this.sql, this.args, ['app', 'event']) };
+    }
+    if (this.sql.startsWith('SELECT app, event, dim1, SUM(count) AS count FROM events_daily')) {
+      return { results: groupRows(this.db, this.sql, this.args, ['app', 'event', 'dim1']) };
     }
     if (this.sql.startsWith('SELECT app, day, event, dim1, dim2, count FROM events_daily')) {
       const rows = [...this.db.events.values()];
@@ -81,6 +107,24 @@ class FakeStatement {
       const [app, event, dim1, dim2] = this.args;
       const key = `${app}\u0000${event}`;
       this.db.registry.set(key, { event, dim1_allow: dim1, dim2_allow: dim2 });
+      return { meta: { changes: 1 } };
+    }
+    if (this.sql.startsWith('DELETE FROM events_daily WHERE day < ?')) {
+      const [cutoff] = this.args;
+      let changes = 0;
+      for (const [key, row] of this.db.events) {
+        if (row.day < cutoff) {
+          this.db.events.delete(key);
+          changes += 1;
+        }
+      }
+      return { meta: { changes } };
+    }
+    if (this.sql.startsWith('DELETE FROM events_daily WHERE app = ?')) {
+      const [app] = this.args;
+      for (const [key, row] of this.db.events) {
+        if (row.app === app) this.db.events.delete(key);
+      }
       return { meta: { changes: 1 } };
     }
     if (this.sql.startsWith('DELETE FROM events_daily') || this.sql.startsWith('DELETE FROM registry') || this.sql.startsWith('DELETE FROM apps')) {

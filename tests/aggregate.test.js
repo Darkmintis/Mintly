@@ -14,10 +14,17 @@ test('buildStats totals, series and today bucket', () => {
     apps: [app('demo')],
     registry: [],
     days,
-    rows: [
-      { app: 'demo', day: '2026-11-05', event: 'ui_click', dim1: 'home.red_button', dim2: '', count: 3 },
-      { app: 'demo', day: '2026-11-07', event: 'ui_click', dim1: 'home.blue_button', dim2: '', count: 2 },
-      { app: 'demo', day: '2026-11-07', event: 'app_open', dim1: '', dim2: 'android', count: 1 },
+    daily: [
+      { app: 'demo', day: '2026-11-05', count: 3 },
+      { app: 'demo', day: '2026-11-07', count: 3 },
+    ],
+    events: [
+      { app: 'demo', event: 'ui_click', count: 5 },
+      { app: 'demo', event: 'app_open', count: 1 },
+    ],
+    dims: [
+      { app: 'demo', event: 'ui_click', dim1: 'home.red_button', count: 3 },
+      { app: 'demo', event: 'ui_click', dim1: 'home.blue_button', count: 2 },
     ],
   });
 
@@ -47,10 +54,14 @@ test('buildStats flags unregistered dims only when there is a registry entry', (
     registry: [
       { app: 'demo', event: 'ui_click', dim1_allow: '["home.red_button"]', dim2_allow: '[]' },
     ],
-    rows: [
-      { app: 'demo', day: '2026-11-07', event: 'ui_click', dim1: 'home.red_button', dim2: '', count: 4 },
-      { app: 'demo', day: '2026-11-07', event: 'ui_click', dim1: 'home.blue_button', dim2: '', count: 2 },
-      { app: 'demo', day: '2026-11-07', event: 'app_open', dim1: '', dim2: '', count: 9 },
+    daily: [{ app: 'demo', day: '2026-11-07', count: 15 }],
+    events: [
+      { app: 'demo', event: 'ui_click', count: 6 },
+      { app: 'demo', event: 'app_open', count: 9 },
+    ],
+    dims: [
+      { app: 'demo', event: 'ui_click', dim1: 'home.red_button', count: 4 },
+      { app: 'demo', event: 'ui_click', dim1: 'home.blue_button', count: 2 },
     ],
   });
 
@@ -63,10 +74,15 @@ test('buildStats keeps apps with no activity and ignores unknown apps', () => {
     apps: [app('quiet'), app('demo')],
     registry: [],
     days,
-    rows: [
-      { app: 'ghost', day: '2026-11-07', event: 'ui_click', dim1: 'x', dim2: '', count: 5 },
-      { app: 'demo', day: '2026-11-07', event: 'ui_click', dim1: 'x', dim2: '', count: 1 },
+    daily: [
+      { app: 'ghost', day: '2026-11-07', count: 5 },
+      { app: 'demo', day: '2026-11-07', count: 1 },
     ],
+    events: [
+      { app: 'ghost', event: 'ui_click', count: 5 },
+      { app: 'demo', event: 'ui_click', count: 1 },
+    ],
+    dims: [],
   });
   assert.equal(payload.total, 1);
   const quiet = payload.apps.find((entry) => entry.app === 'quiet');

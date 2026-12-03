@@ -7,7 +7,14 @@
  */
 
 import { buildStats } from '../aggregate.js';
-import { getRegistry, listApps, selectStatsRows } from '../db.js';
+import {
+  getRegistry,
+  listApps,
+  selectDailyTotals,
+  selectDimTotals,
+  selectEventTotals,
+  selectStatsRows,
+} from '../db.js';
 import { error, json } from '../http.js';
 import { checkRateLimit, clientIp } from '../ratelimit.js';
 import { dayRange, isValidApp, parseDays, parseTz } from '../validate.js';
@@ -60,17 +67,26 @@ export async function handleStats(request, env, url) {
   const apps = appFilter ? allApps.filter((entry) => entry.app === appFilter) : allApps;
   if (appFilter && apps.length === 0) return error(404, `Unknown app "${appFilter}"`);
 
-  const rows = await selectStatsRows(env, {
-    fromDay: dayKeys[0],
-    app: appFilter || undefined,
-  });
+  const range = { fromDay: dayKeys[0], app: appFilter || undefined };
+  const [daily, eventTotals, dimTotals] = await Promise.all([
+    selectDailyTotals(env, range),
+    selectEventTotals(env, range),
+    selectDimTotals(env, range),
+  ]);
 
   const registry = [];
   for (const entry of apps) {
     registry.push(...await getRegistry(env, entry.app));
   }
 
-  const stats = buildStats({ rows, apps, registry, days: dayKeys });
+  const stats = buildStats({
+    daily,
+    events: eventTotals,
+    dims: dimTotals,
+    apps,
+    registry,
+    days: dayKeys,
+  });
   return json({
     generatedAt: new Date().toISOString(),
     rangeDays: days,

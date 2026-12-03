@@ -41,7 +41,7 @@ export async function upsertEvent(env, { app, day, event, dim1, dim2, count }) {
     .run();
 }
 
-/** All counter rows for the requested window (optionally one app). */
+/** All counter rows for the requested window (optionally one app), raw for CSV export. */
 export async function selectStatsRows(env, { fromDay, app }) {
   const result = app
     ? await env.DB.prepare(
@@ -51,6 +51,47 @@ export async function selectStatsRows(env, { fromDay, app }) {
       'SELECT app, day, event, dim1, dim2, count FROM events_daily WHERE day >= ?',
     ).bind(fromDay).all();
   return result.results ?? [];
+}
+
+/** Daily totals per app — one row per app per day instead of one per event/dim. */
+export async function selectDailyTotals(env, { fromDay, app }) {
+  const result = app
+    ? await env.DB.prepare(
+      'SELECT app, day, SUM(count) AS count FROM events_daily WHERE day >= ? AND app = ? GROUP BY app, day',
+    ).bind(fromDay, app).all()
+    : await env.DB.prepare(
+      'SELECT app, day, SUM(count) AS count FROM events_daily WHERE day >= ? GROUP BY app, day',
+    ).bind(fromDay).all();
+  return result.results ?? [];
+}
+
+/** Event totals per app across the window. */
+export async function selectEventTotals(env, { fromDay, app }) {
+  const result = app
+    ? await env.DB.prepare(
+      'SELECT app, event, SUM(count) AS count FROM events_daily WHERE day >= ? AND app = ? GROUP BY app, event',
+    ).bind(fromDay, app).all()
+    : await env.DB.prepare(
+      'SELECT app, event, SUM(count) AS count FROM events_daily WHERE day >= ? GROUP BY app, event',
+    ).bind(fromDay).all();
+  return result.results ?? [];
+}
+
+/** Dimension totals per app, event and dim1 (empty dim1s excluded). */
+export async function selectDimTotals(env, { fromDay, app }) {
+  const result = app
+    ? await env.DB.prepare(
+      "SELECT app, event, dim1, SUM(count) AS count FROM events_daily WHERE day >= ? AND app = ? AND dim1 <> '' GROUP BY app, event, dim1",
+    ).bind(fromDay, app).all()
+    : await env.DB.prepare(
+      "SELECT app, event, dim1, SUM(count) AS count FROM events_daily WHERE day >= ? AND dim1 <> '' GROUP BY app, event, dim1",
+    ).bind(fromDay).all();
+  return result.results ?? [];
+}
+
+/** Delete aggregate rows older than the retention cutoff (scheduled cleanup). */
+export async function deleteEventsBefore(env, day) {
+  await env.DB.prepare('DELETE FROM events_daily WHERE day < ?').bind(day).run();
 }
 
 export async function getRegistry(env, app) {
