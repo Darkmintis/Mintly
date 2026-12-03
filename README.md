@@ -71,42 +71,103 @@ from the repo root.
 
 ## Quick start (self-host)
 
-1. Deploy (creates the Worker, D1, migrations and secrets):
+Requirements: **Node 20+** and a **Cloudflare account**. There is no `npm install` - Mintly has zero runtime dependencies.
+
+1. Authenticate once:
 
    ```bash
-   npx wrangler login            # or: export CLOUDFLARE_API_TOKEN=...
-   npm run setup                 # prints your dashboard URL and tokens
+   npx wrangler login
+   # or: export CLOUDFLARE_API_TOKEN=... (Workers Scripts:Edit + D1:Edit)
    ```
 
-2. Create an app and copy its key (shown once):
+2. Deploy:
+
+   ```bash
+   npm run setup
+   ```
+
+   Setup detects your Wrangler login (no API token export needed), creates or
+   reuses the `mintly` D1 database, applies migrations, sets both secrets,
+   deploys the Worker, then prints the dashboard URL and tokens. It also writes
+   `.mintly-setup.json` (gitignored). Re-running setup reuses the existing D1 and
+   tokens; add `--rotate-tokens` to replace them.
+
+   Preview the exact commands without changing anything:
+
+   ```bash
+   npm run setup -- --dry-run
+   ```
+
+3. Open the dashboard URL and paste the **stats token**.
+
+4. Create an app and copy its key (shown once):
 
    ```bash
    export MINTLY_URL=https://mintly.<you>.workers.dev
-   export MINTLY_STATS_TOKEN=...   # from setup
-   export MINTLY_ADMIN_TOKEN=...   # from setup
-   node cli/mintly.mjs app add myapp
+   export MINTLY_STATS_TOKEN=...
+   export MINTLY_ADMIN_TOKEN=...
+   node cli/mintly.mjs app add myapp --json
    ```
 
-3. Optionally declare events and button ids (used to flag unknown labels):
+   PowerShell:
+
+   ```powershell
+   $env:MINTLY_URL = "https://mintly.<you>.workers.dev"
+   $env:MINTLY_STATS_TOKEN = "..."
+   $env:MINTLY_ADMIN_TOKEN = "..."
+   node cli/mintly.mjs app add myapp --json
+   ```
+
+5. Declare the events/buttons you send (optional, catches typos):
 
    ```bash
    node cli/mintly.mjs registry add myapp ui_click \
-     --dim1 home.red_button,home.blue_button
+     --dim1 home.cta,home.pricing
    ```
 
-4. Send events from anywhere:
+6. Send events and refresh the dashboard:
 
    ```bash
    curl -X POST "$MINTLY_URL/v1/event" \
      -H "Content-Type: application/json" \
      -H "X-App-Key: mk_your_key" \
-     -d '{"event":"ui_click","dim1":"home.red_button","dim2":"android"}'
+     -d '{"event":"ui_click","dim1":"home.cta","dim2":"web"}'
    ```
 
-5. Open `https://<your-worker>/dashboard` and paste `STATS_TOKEN`.
+Step-by-step guide with expected output and troubleshooting:
+[`docs/getting-started.md`](docs/getting-started.md). Manual Cloudflare setup
+fallback is documented there too.
 
-Integrations live in [`examples/`](examples): Flutter, React Native, web, plus
-the zero-dependency JS SDK in [`sdk/js`](sdk/js).
+## Use it in your project
+
+One Mintly deployment serves all your apps; create one app per project and keep
+the app key in that project's config.
+
+```js
+import { createMintly } from './Mintly/sdk/js/index.js';
+
+const mintly = createMintly({
+  url: 'https://mintly.you.workers.dev',
+  app: 'myapp',
+  key: 'mk_...', // public ingest key; safe in client code
+});
+
+mintly.appOpen({ dim2: 'web' });
+mintly.click('home.cta', { dim2: 'web' });
+mintly.event('signup_completed', 'pro');
+```
+
+Once the npm release is published, install it instead:
+
+```bash
+npm install @darkmintis/mintly
+```
+
+Use **only** the app key in client code. `STATS_TOKEN` and `ADMIN_TOKEN` are
+server-side credentials: never ship them in a website, app, or public repo.
+
+Integrations live in [`examples/`](examples): Flutter, React Native and web.
+The wire format is plain HTTP if your stack is not covered.
 
 ## How it works
 
@@ -135,21 +196,24 @@ Data model (see [`migrations/0001_init.sql`](migrations/0001_init.sql)):
 Served by the same Worker, same origin, strict CSP (`default-src 'none'`), no
 cookies, no external assets:
 
-- **Overview** — totals, daily chart, per-app counts, top buttons.
-- **App view** — top buttons with bars, event breakdown, approximate CTR
-  (`ui_click ÷ screen_view`), unregistered-label warnings.
-- **Registry** — read-only list of declared events/buttons (CLI manages it).
-- **Settings** — default app (saved in the browser), local timezone, token
+- **Overview** - totals, daily chart with dates/counts and a daily data table,
+  per-app counts, top buttons.
+- **App view** - top buttons with bars, event breakdown, approximate CTR
+  (`ui_click / screen_view`), unregistered-label warnings.
+- **Registry** - read-only list of declared events/buttons (CLI manages it).
+- **Settings** - default app (saved in the browser), local timezone, token
   (masked), endpoints, curl snippets, CLI examples.
 
-There is no "all apps" view: the dashboard opens the alphabetically first app
-and remembers your choice. Day buckets follow the local calendar of whoever
-sends the event; the dashboard displays your local time.
+The default app in Settings is what opens next time. Changing the app in the
+header only changes the current view; it does not overwrite your default.
+Mintly stores **daily counts only**, so the chart shows dates and event counts,
+not clock times. Day buckets follow the local calendar of whoever sends the
+event; the dashboard displays your local time.
 
 Preview it locally with seeded demo data (no Cloudflare account, no network):
 
 ```bash
-npm run preview   # http://127.0.0.1:8787/dashboard · token: preview-local-token
+npm run preview   # http://127.0.0.1:8787/dashboard - token: preview-local-token
 ```
 
 The preview runs the real Worker code against an in-memory D1 stand-in with two
@@ -166,7 +230,8 @@ node cli/mintly.mjs mcp                           # MCP stdio server
 
 MCP tools: `mintly_list_apps`, `mintly_query_stats`, `mintly_add_app`,
 `mintly_add_event`. Point agents at [`AGENTS.md`](AGENTS.md) for repo rules and
-end-to-end workflows.
+end-to-end workflows, or [`llms.txt`](llms.txt) for a compact machine-readable
+map.
 
 Client config (Claude Desktop, Cursor, etc.) — requires Node 20+:
 
@@ -206,8 +271,10 @@ second backend can be added without touching handlers.
 ## Docs
 
 - [API reference](docs/api.md)
+- [Getting started](docs/getting-started.md)
 - [Self-hosting guide](docs/self-hosting.md)
 - [Agent guide](AGENTS.md)
+- [Agent map (llms.txt)](llms.txt)
 - [Releasing the SDK and CLI](docs/releasing.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
