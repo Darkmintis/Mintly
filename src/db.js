@@ -9,10 +9,9 @@ const UPSERT_EVENT = `
   ON CONFLICT(app, day, event, dim1, dim2) DO UPDATE SET count = count + excluded.count
 `;
 
-export async function getAppByKey(env, key) {
-  const { sha256Hex } = await import('./auth.js');
+export async function getAppByHash(env, keyHash) {
   return env.DB.prepare('SELECT app, name FROM apps WHERE key_hash = ?')
-    .bind(await sha256Hex(key))
+    .bind(keyHash)
     .first();
 }
 
