@@ -6,7 +6,7 @@
  *   mintly_list_apps, mintly_query_stats, mintly_add_app, mintly_add_event
  *
  * Env: MINTLY_URL, MINTLY_STATS_TOKEN, MINTLY_ADMIN_TOKEN
- * Run: mintly mcp   (or: node mcp/server.mjs)
+ * Run: mintly mcp   (or: node cli/mcp-server.mjs)
  */
 
 import { createInterface } from 'node:readline';

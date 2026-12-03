@@ -1,0 +1,28 @@
+{
+  "name": "@darkmintis/mintly-cli",
+  "version": "0.1.0",
+  "description": "Agent-friendly CLI and MCP stdio server for Mintly — privacy-first analytics on Cloudflare Workers + D1.",
+  "type": "module",
+  "bin": {
+    "mintly": "mintly.mjs"
+  },
+  "files": ["mintly.mjs", "mcp-server.mjs", "README.md"],
+  "license": "MIT",
+  "author": "Darkmintis",
+  "homepage": "https://github.com/Darkmintis/Mintly#readme",
+  "bugs": {
+    "url": "https://github.com/Darkmintis/Mintly/issues"
+  },
+  "keywords": ["analytics", "privacy", "cloudflare", "d1", "cli", "mcp", "agents"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Darkmintis/Mintly.git",
+    "directory": "cli"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
