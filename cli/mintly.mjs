@@ -13,6 +13,7 @@
  */
 
 import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
 
 const EXIT = { OK: 0, USAGE: 1, NETWORK: 2, VALIDATION: 3 };
 
@@ -246,7 +247,7 @@ async function main() {
 
 async function runMcp() {
   const { spawn } = await import('node:child_process');
-  const child = spawn(process.execPath, [new URL('./mcp-server.mjs', import.meta.url).pathname], {
+  const child = spawn(process.execPath, [fileURLToPath(new URL('./mcp-server.mjs', import.meta.url))], {
     stdio: 'inherit',
   });
   child.on('exit', (code) => process.exit(code ?? 0));
