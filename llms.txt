@@ -1,0 +1,124 @@
+# Mintly
+
+> Privacy-first, anonymous product analytics self-hosted on Cloudflare Workers + D1. Counts events only; no cookies, accounts, IPs, user IDs or third-party scripts.
+
+## What it is
+
+Mintly is one Worker plus one D1 database that stores daily aggregate counters:
+`app, day, event, dim1, dim2, count`. A small same-origin dashboard, CLI, JS SDK
+and MCP server read or write those counters. One deployment can host many apps.
+It is not a session, funnel, retention, heatmap or replay tool.
+
+- License: MIT
+- Runtime: Cloudflare Workers, D1
+- Node: 20+ for CLI/tests (24 recommended)
+- No runtime dependencies
+- Source: https://github.com/Darkmintis/Mintly
+
+## Quick start (self-host)
+
+```bash
+git clone https://github.com/Darkmintis/Mintly.git
+cd Mintly
+npx wrangler login
+npm run setup
+```
+
+`setup` detects wrangler login or `CLOUDFLARE_API_TOKEN`, creates or reuses the D1
+database, applies migrations, sets `STATS_TOKEN` and `ADMIN_TOKEN`, deploys the
+Worker, then prints the dashboard URL and tokens. Use `npm run setup -- --dry-run`
+to inspect the plan, `--help` for options, `--rotate-tokens` to replace tokens.
+
+Local dashboard without Cloudflare:
+
+```bash
+npm run preview
+# http://127.0.0.1:8787/dashboard
+# token: preview-local-token
+```
+
+## Use in a project
+
+```bash
+node cli/mintly.mjs app add myapp --json
+# {"app":"myapp","key":"mk_..."}  (key shown once)
+node cli/mintly.mjs registry add myapp ui_click --dim1 home.cta,home.pricing
+```
+
+Send an event:
+
+```bash
+curl -X POST "$MINTLY_URL/v1/event" \
+  -H "Content-Type: application/json" \
+  -H "X-App-Key: mk_..." \
+  -d '{"event":"ui_click","dim1":"home.cta","dim2":"web"}'
+```
+
+JavaScript SDK (published as `@darkmintis/mintly`; until release import
+`./sdk/js/index.js`):
+
+```js
+import { createMintly } from '@darkmintis/mintly';
+const mintly = createMintly({ url: 'https://mintly.you.workers.dev', app: 'myapp', key: 'mk_...' });
+mintly.click('home.cta', { dim2: 'web' });
+mintly.event('signup_completed', 'pro');
+```
+
+Other helpers: `examples/flutter/mintly.dart`, `examples/react-native/mintly.js`,
+`examples/web/mintly.js`.
+
+## API
+
+| method/path | auth | purpose |
+|---|---|---|
+| `POST /v1/event` | `X-App-Key` | count one event (daily aggregate) |
+| `GET /v1/apps` | Bearer stats/admin | list apps |
+| `GET /v1/registry?app=` | Bearer stats/admin | declared events/dims |
+| `GET /v1/stats?days=&app=&tz=` | Bearer stats/admin | dashboard payload |
+| `GET /v1/export.csv?days=&app=` | Bearer stats/admin | raw counter CSV |
+| `POST /v1/apps` | Bearer admin | create app, returns key once |
+| `POST /v1/registry` | Bearer admin | declare event/dim allowlists |
+| `GET /health` | public | version and registry enforcement |
+
+`STATS_TOKEN` is read-only. `ADMIN_TOKEN` is for CLI/MCP only and must never be
+shipped to a client. App keys are public ingest credentials, stored hashed.
+
+Event grammar: lowercase identifiers, for example `ui_click` and `home.cta`.
+No free text, emails, URLs, user IDs or device IDs.
+
+## Commands
+
+```bash
+node --test "tests/**/*.test.js"
+npm run preview
+npm run setup
+npm run setup -- --dry-run
+node cli/mintly.mjs help
+node cli/mintly.mjs stats --app myapp --days 7 --group dim1 --json
+node cli/mcp-server.mjs
+```
+
+MCP tools: `mintly_list_apps`, `mintly_query_stats`, `mintly_add_app`,
+`mintly_add_event`. MCP manifest: `server.json`. CLI package:
+`@darkmintis/mintly-cli` (includes the MCP server, bin `mintly`).
+
+## Files agents should read
+
+- [README](README.md) - overview, install, use
+- [AGENTS.md](AGENTS.md) - complete engineering guide and invariants
+- [docs/getting-started.md](docs/getting-started.md) - setup, expected output, troubleshooting
+- [docs/api.md](docs/api.md) - request/response contracts
+- [docs/self-hosting.md](docs/self-hosting.md) - deployment, costs, operations
+- [docs/releasing.md](docs/releasing.md) - npm release and trusted publishing
+- [src/db.js](src/db.js) - every SQL statement
+- [src/validate.js](src/validate.js) - input grammars
+- [migrations/0001_init.sql](migrations/0001_init.sql) - schema
+
+## Rules and limitations
+
+- No new runtime dependencies; no PII; SQL only in `src/db.js`.
+- Daily aggregates only: no timestamps, sessions, funnels or per-user data.
+- Cloudflare-only; preview uses an in-memory D1 stand-in.
+- Ingest/read limits are per-isolate and in-memory; use Cloudflare WAF for serious abuse.
+- Retention: `RETENTION_DAYS` (default 400) via daily cron.
+- npm packages are release-ready but not yet published (v0.1.0 pending).

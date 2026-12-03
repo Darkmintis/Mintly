@@ -5,6 +5,15 @@ import { fileURLToPath } from 'node:url';
 
 const SETUP = fileURLToPath(new URL('../scripts/setup.mjs', import.meta.url));
 
+test('setup help lists the supported flags', () => {
+  const result = spawnSync(process.execPath, [SETUP, '--help'], { encoding: 'utf8', timeout: 20_000 });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /--dry-run/);
+  assert.match(result.stdout, /--skip-deploy/);
+  assert.match(result.stdout, /--rotate-tokens/);
+  assert.match(result.stdout, /wrangler login/);
+});
+
 test('setup dry-run prints the deploy steps without creating or leaking secrets', () => {
   const result = spawnSync(
     process.execPath,
