@@ -18,6 +18,14 @@ jobs:
       - name: Unit + API tests (no dependencies)
         run: node --test "tests/**/*.test.js"
 
+      - name: Coverage gate
+        run: >-
+          node --test --experimental-test-coverage
+          --test-coverage-lines=85
+          --test-coverage-branches=70
+          --test-coverage-functions=80
+          "tests/**/*.test.js"
+
       - name: Worker entry imports cleanly
         run: node -e "import('./src/index.js').then(() => console.log('worker entry ok'))"
 
