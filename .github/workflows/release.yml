@@ -3,13 +3,20 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish for real (leave unchecked for a dry run)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   id-token: write # npm provenance
 
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,14 +29,88 @@ jobs:
       - name: Tests
         run: node --test "tests/**/*.test.js"
 
-      - name: Publish SDK
-        working-directory: sdk/js
-        run: npm publish --provenance --access public
+      - name: Package versions match
+        run: |
+          SDK=$(node -p "require('./sdk/js/package.json').version")
+          CLI=$(node -p "require('./cli/package.json').version")
+          echo "SDK: $SDK / CLI: $CLI"
+          test "$SDK" = "$CLI"
+
+      - name: Tag matches package version
+        if: github.event_name == 'push'
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          SDK=$(node -p "require('./sdk/js/package.json').version")
+          echo "tag: $TAG / package: $SDK"
+          test "$TAG" = "$SDK"
+
+  dry-run:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish != 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: sdk/js
+            name: '@darkmintis/mintly'
+          - dir: cli
+            name: '@darkmintis/mintly-cli'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Authenticate
+        working-directory: ${{ matrix.dir }}
+        run: npm whoami
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish CLI
-        working-directory: cli
-        run: npm publish --provenance --access public
+      - name: Dry run — ${{ matrix.name }}
+        working-directory: ${{ matrix.dir }}
+        run: npm publish --dry-run --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  publish:
+    if: github.event_name == 'push' || github.event.inputs.publish == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: sdk/js
+            name: '@darkmintis/mintly'
+          - dir: cli
+            name: '@darkmintis/mintly-cli'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Authenticate
+        working-directory: ${{ matrix.dir }}
+        run: npm whoami
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish ${{ matrix.name }}
+        working-directory: ${{ matrix.dir }}
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION already exists — skipping"
+            exit 0
+          fi
+          npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
