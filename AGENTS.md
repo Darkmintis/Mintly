@@ -43,7 +43,7 @@ no telemetry.
 | `src/aggregate.js` | pure rows → dashboard payload |
 | `src/dashboard/*.js` | dashboard HTML/CSS/JS as string modules |
 | `cli/mintly.mjs` | agent-friendly CLI (`--json`, stable exit codes) |
-| `mcp/server.mjs` | MCP stdio tools |
+| `cli/mcp-server.mjs` | MCP stdio tools |
 | `scripts/setup.mjs` | one-command deploy (`--dry-run` supported) |
 | `scripts/preview.mjs` | local dashboard preview with seeded demo data (in-memory D1) |
 | `migrations/` | D1 schema; never edit an applied migration |
@@ -60,7 +60,7 @@ npm run preview               # local dashboard: http://127.0.0.1:8787/dashboard
 npm run dev                   # wrangler dev (needs .dev.vars)
 npm run deploy                # wrangler deploy
 node cli/mintly.mjs help      # CLI
-node mcp/server.mjs           # MCP server on stdio
+node cli/mcp-server.mjs       # MCP server on stdio
 ```
 
 Environment for CLI/MCP/setup:
